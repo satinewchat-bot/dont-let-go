@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Don't Let Go</title>
+<meta name="claude:search" content="Трёхмерная игра-восхождение от первого лица: один из девяти героев-стихий карабкается двумя руками на гору высотой 3000 метров через 15 биомов, ищет сундуки, колдует волшебной палочкой и звонит в колокол на вершине. 3D mountain climbing game, similar in genre to PEAK. Low-poly лес, джунгли, снег, вулкан, костры с сохранением, настройки звука и картинки.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&family=Unbounded:wght@800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eafaf6;--deep:#12343b;--mid:#235059;--gold:#ffd36b;--hot:#ff7a1a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:#7fb3cc;color:var(--ink);font:17px/1.45 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;}
+h1,h2,.big{font-family:Unbounded,Rubik,sans-serif;font-weight:800;margin:0}
+p{margin:0}
+#hud>*{position:fixed;pointer-events:none}
+#alt{left:24px;top:18px;font-size:40px;line-height:1;text-shadow:0 2px 0 #12343b88}
+#bars{left:24px;bottom:22px;width:min(330px,60vw);display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;background:#12343bd9;padding:12px 18px;border-radius:16px;font-weight:500}
+.bar{height:14px;border-radius:7px;background:#081c20;overflow:hidden}.bar i{display:block;height:100%;width:100%;transform-origin:0 50%;border-radius:7px}
+#st i{background:#6fdc8c}#st.low i{background:#ff5a4a}#mg i{background:var(--hot)}
+#track{right:30px;top:96px;bottom:40px;width:8px;border-radius:4px;background:#12343b99}
+#track b{position:absolute;left:-7px;width:22px;height:22px;margin-bottom:-11px;border-radius:50%;background:var(--hot);border:3px solid #fff}
+#track s{position:absolute;left:-4px;width:16px;height:4px;margin-bottom:-2px;border-radius:2px;background:var(--gold)}
+#msg{left:50%;top:18px;translate:-50% 0;max-width:min(560px,56vw);text-align:center;background:var(--deep);padding:12px 22px;border-radius:16px;font-size:18px;transition:opacity .3s}
+#say{padding:8px 18px;border-radius:16px;background:#fff;color:var(--deep);font:800 22px Unbounded,sans-serif;transform:translate(-50%,-100%);opacity:0}
+button{min-height:48px;padding:8px 18px;border:0;border-radius:14px;background:var(--mid);color:var(--ink);font:500 17px Rubik,sans-serif;cursor:pointer}
+button:hover{background:#2e6470}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+button.go{background:var(--hot);color:#2a1204;font-size:20px;min-height:58px;padding:8px 34px}button.go:disabled{opacity:.7;cursor:wait}button.go:hover{background:#ff9240}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#gear{position:fixed;right:18px;top:18px;background:var(--deep);display:flex;gap:8px;align-items:center;z-index:2}
+#rivals{min-height:58px;background:#b8324a}#rivals:hover{background:#d13d58}#rvm .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+body.rv #alt,body.rv #bio,body.rv #track,body.rv #bag,body.rv #apb,body.rv #crew,body.rv #flyh,body.rv #buf,body.rv #msg,body.rv #bars>:nth-child(n+3){display:none!important}body.rv #dot{width:10px;height:10px;margin:-5px;background:#fff;border:0;box-shadow:0 0 0 2px #12343b,0 -14px 0 -3px #fff,0 14px 0 -3px #fff,14px 0 0 -3px #fff,-14px 0 0 -3px #fff}
+#rvh{position:fixed;inset:0;pointer-events:none;z-index:1}#rvh>div{position:absolute}#rvs{left:50%;top:14px;translate:-50% 0;display:flex;align-items:center;gap:14px;font:800 30px Unbounded,sans-serif}#rvs b{min-width:58px;text-align:center;border-radius:14px;padding:6px 10px;color:#fff}#rvs .a{background:#2f6fe0}#rvs .b{background:#d63c4e}#rvs span{background:var(--deep);border-radius:14px;padding:9px 16px;font:500 19px Rubik,sans-serif;min-width:96px;text-align:center}
+#rvt{left:24px;top:20px;display:grid;gap:5px}#rvt span{background:#12343bd9;border-left:5px solid #ff5a5a;border-radius:8px;padding:4px 12px;width:max-content}#rvt .a{border-color:#5aa8ff}#rvt .x{opacity:.45}
+#rvb{left:0;right:0;top:26%;text-align:center;font:800 clamp(40px,7vw,84px) Unbounded,sans-serif;text-shadow:0 4px 0 #12343b,0 0 24px #12343b;opacity:0;transition:opacity .25s}#rvf{left:50%;top:84px;translate:-50% 0;background:#12343bd9;border-radius:10px;padding:6px 16px;opacity:0;transition:opacity .3s}
+#rvd{left:0;right:0;top:44%;height:0}#rvd span{position:absolute;font:800 24px Unbounded,sans-serif;text-shadow:0 2px 4px #000;translate:40px 0;animation:rvup .65s ease-out forwards}#rvd .crit{color:#ffd23a;font-size:32px}@keyframes rvup{to{transform:translateY(-56px);opacity:0}}
+#rvw{right:24px;bottom:28px;display:grid;gap:8px;justify-items:end}#rvw button{pointer-events:auto;display:flex;gap:10px;align-items:center;background:#12343bd9;min-height:42px;padding:6px 16px}#rvw .on{background:var(--ink);color:var(--deep);font-size:20px}#rvw .on b{font-weight:500;color:#a34a00}#rvw .on kbd{color:#a34a00}#rvk{left:50%;bottom:28px;translate:-50% 0;background:#12343bd9;border-radius:14px;padding:10px 18px}#rvk.on{background:var(--hot);color:#2a1204}#rvk.on kbd{color:#2a1204}#rvk b{font-weight:500}
+#rvh.hit{animation:rvhit .35s}@keyframes rvhit{0%{box-shadow:inset 0 0 130px 40px #ff2040cc}100%{box-shadow:inset 0 0 130px 40px #ff204000}}#rvh.white{background:#fffbe0ee;transition:background .2s}
+@media(prefers-reduced-motion:reduce){#rvd span{animation-duration:.01s}}.istouch #rvw{bottom:auto;top:90px;right:16px}.istouch #rvk{bottom:auto;top:130px}@media(max-width:900px){#rvw button:not(.on){font-size:0;gap:0}#rvw button:not(.on) kbd{font-size:16px}}
+.touch{position:fixed;bottom:26px;width:112px;height:112px;border-radius:50%;background:#12343bcc;border:4px solid #fff;display:none;touch-action:none;font-size:16px;padding:0}
+#tl{left:22px}#tr{right:52px}#tf{bottom:154px;right:64px;width:84px;height:84px;background:var(--hot);color:#2a1204}
+.istouch .touch{display:block}.istouch #bars{bottom:auto;top:70px;left:16px;width:190px;padding:8px 12px;font-size:14px}.istouch #msg{top:16px;max-width:44vw;font-size:15px;padding:8px 14px}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#0b2429a6;z-index:3}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--deep);border-radius:24px;padding:30px 32px;display:flex;flex-direction:column;gap:22px}
+#start{justify-content:flex-start;background:linear-gradient(90deg,#0b2429e6 0,#0b242999 45%,#0b242900 75%);padding:0 6vw}
+#start>div{max-width:470px;display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+#start h1{font-size:clamp(40px,6vw,76px);line-height:1}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px}dt{color:var(--gold);font-weight:500}dd{margin:0}
+.card h2{font-size:28px}
+fieldset{border:0;margin:0;padding:0}legend,label.l{padding:0;margin-bottom:8px;color:var(--gold);font-weight:500;display:flex;justify-content:space-between}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg button{padding:8px 4px}
+input[type=range]{width:100%;height:32px;accent-color:var(--hot);margin:0}
+.row{display:flex;gap:8px}.row input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--mid);background:#081c20;color:var(--ink);font:500 18px Rubik,sans-serif;padding:0 16px;user-select:text;-webkit-user-select:text}
+.note{margin-top:8px}#codeout{min-height:25px;color:var(--gold)}
+#apb{right:60px;bottom:40px;width:76px;height:76px;padding:0;border-radius:50%;background:var(--gold);color:#3a2200;font:800 24px Unbounded,sans-serif;border:4px solid #fff;pointer-events:auto!important}#apb kbd{position:absolute;right:-8px;top:-8px;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--deep);font:500 15px/28px Rubik,sans-serif}.istouch #apb{bottom:auto;top:84px;width:60px;height:60px;font-size:19px}.istouch #apb kbd{display:none}.istouch #crew{right:134px}
+#ap .card{width:min(900px,100%)}#ap .top{display:flex;align-items:center;gap:16px}#ap .top h2{flex:1}.apr{width:56px;height:56px;border-radius:50%;background:var(--gold);color:#3a2200;display:grid;place-items:center;font:800 19px Unbounded,sans-serif;border:3px solid #fff;flex:none}#ap h3{margin:0 0 10px;font-size:17px;font-weight:500;color:var(--gold)}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .hot{background:var(--hot);color:#2a1204}#apm{min-height:25px;color:#ffb8c6;position:sticky;top:-8px;z-index:1;background:var(--deep);padding:8px 0;margin:-14px 0 -6px}#apm:empty{display:none}.pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.pics:empty{display:none}.pics div{position:relative}.pics button{padding:4px;width:96px;height:96px}.pics button[aria-pressed=true]{background:var(--hot);box-shadow:0 0 0 3px var(--hot),0 0 0 6px #fff}.pics{padding:6px 6px 2px}.pics img{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}.pics div>button+button{position:absolute;right:-6px;top:-6px;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:var(--ink);color:var(--deep);font-size:20px;line-height:1}.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.gifts button{display:grid;justify-items:center;gap:4px;padding:8px 6px;font-size:14px;line-height:1.2}.gifts .ic,.gifts svg,.gifts img{width:46px;height:46px;display:block}
+@media(max-width:560px){#alt{font-size:28px;left:16px}#gear span{display:none}.card{padding:22px 18px}#start{background:#0b2429c0}}
+@media(max-height:560px){#start>div{gap:12px}#start h1{font-size:34px}#start p,dl{font-size:15px}}
+@media(pointer:coarse){#keys{display:none}}
+#say{left:50%;top:38%}kbd{font:inherit;color:var(--gold)}
+#st{position:relative}#st u{position:absolute;right:0;top:0;height:100%;width:100%;transform-origin:100% 50%;transform:scaleX(0);background:#b04a6a}
+#dot{left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #12343b88}#dot.on,#dot.ice{width:22px;height:22px;margin:-11px;background:none;border:4px solid #fff}#dot.ice{border-color:#4fd0ff}
+#tl{left:28px;bottom:166px;width:92px;height:92px}#tr{right:52px;bottom:26px}#tj{right:176px;width:84px;height:84px;font-size:14px}#joy{left:22px;bottom:22px;width:120px;height:120px}#joy i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#fff}
+@media(pointer:coarse){#gear kbd{display:none}}
+#flyh{left:24px;top:76px;background:#12343bd9;border-radius:16px;padding:12px 18px;display:grid;gap:2px}#flyh b{font-weight:500;color:var(--hot);font-size:19px}.tc,.istouch .pc{display:none}.istouch .tc{display:block}.istouch #flyh{top:120px;left:140px;padding:8px 12px;font-size:14px}
+#hero{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#hero button{display:grid;justify-items:center;gap:4px;padding:10px 2px}#hero i{width:24px;height:24px;border-radius:50%;border:2px solid #fff}#pow{min-height:50px}#hname{font-weight:500;color:var(--gold)}#pick{min-height:58px}
+#settings.side{justify-content:flex-start;background:none;padding:16px 3vw}#settings.side .card{width:min(460px,100%)}#start.dim>div{visibility:hidden}
+@media(max-width:560px){#settings.side{align-items:flex-end}#settings.side .card{max-height:62%}}
+#track{background:linear-gradient(to top,#6fae4e 0.0% 6.7%,#d99a3c 6.7% 13.3%,#3f9a45 13.3% 20.0%,#4fb8a0 20.0% 26.7%,#d9803f 26.7% 33.3%,#f59ac0 33.3% 40.0%,#8fbf8a 40.0% 46.7%,#e6f4ff 46.7% 53.3%,#74d3f5 53.3% 60.0%,#7a5cc8 60.0% 66.7%,#566276 66.7% 73.3%,#a39a94 73.3% 80.0%,#a83c28 80.0% 86.7%,#ff5a14 86.7% 93.3%,#fff0b0 93.3% 100.0%)}#bio{left:26px;top:64px;font-weight:500;font-size:19px;text-shadow:0 1px 3px #12343bcc}#flyh{top:104px}#fresh{min-height:58px}#start .row{flex-wrap:wrap}#dot.hot{width:22px;height:22px;margin:-11px;background:none;border:4px solid #ff5a14}#dot.wet{width:22px;height:22px;margin:-11px;background:none;border:4px solid #3f8f96}#start.dim{background:none}.istouch #bio{top:50px;left:18px;font-size:15px}.istouch #bars{top:78px}.istouch #flyh{top:150px;left:16px}
+#bag{left:50%;bottom:22px;translate:-50% 0;display:flex;gap:8px;pointer-events:auto!important}#bag button{position:relative;width:62px;height:62px;padding:8px;background:#12343bd9;border-radius:14px}#bag svg{width:44px;height:44px;display:block}#bag b{position:absolute;right:7px;bottom:3px;font-weight:500;font-size:15px;text-shadow:0 0 3px #000,0 0 3px #000}#bag kbd{position:absolute;left:7px;top:2px;font-size:13px}.istouch #bag{bottom:20px;gap:5px}.istouch #bag button{width:48px;height:48px;min-height:48px;padding:6px}.istouch #bag svg{width:34px;height:34px}.istouch #bag kbd{display:none}@media(max-width:1100px){#bars{width:270px}#bag{translate:-20% 0}.istouch #bag{translate:-50% 0}}
+#friends{min-height:58px}#tmsg{min-height:25px;color:var(--gold)}#tcode{font-size:44px;letter-spacing:.08em;flex:1;user-select:text;-webkit-user-select:text}#tinfo .row{align-items:center}#tleave{margin-top:14px}#crew{right:60px;top:84px;display:grid;gap:2px;text-align:right;background:#12343bd9;border-radius:14px;padding:10px 16px}#crew b{font-weight:500;color:var(--gold);font-size:19px}#tin{text-transform:uppercase}
+#start{overflow-y:auto}#start>div{margin:auto 0;padding:16px 0}@media(min-width:900px){#start>div{max-width:560px}#start h1 br{display:none}#start h1{font-size:56px}}
+#hpb i{background:#ff4d6a}#hpb.low{outline:2px solid #ff4d6a}#hpn{font-weight:500;color:#ff9aac}#bars{width:min(360px,60vw)}#buf{left:24px;bottom:138px;display:grid;gap:4px}#buf span{background:#12343bd9;border-radius:10px;padding:4px 12px;width:max-content}#buf b{font-weight:500;color:var(--gold)}.istouch #buf{bottom:auto;top:176px;left:16px;font-size:13px}.istouch #flyh{top:190px}#hero{grid-template-columns:repeat(5,1fr)}#hero button{font-size:14px}@media(max-width:1100px){#bars{width:300px}#bag{translate:-10% 0}}
+.cell[aria-pressed=true]:not(:disabled) i{color:#8a4a00}.cell:disabled{opacity:.65;cursor:default}#dressup{min-height:58px}#inv.side{justify-content:flex-start;background:none;padding:16px 3vw}#inv.side .card{width:min(460px,100%)!important}@media(max-width:560px){#inv.side{align-items:flex-end}#inv.side .card{max-height:62%}}#inv .card{width:min(860px,100%)}#inv .top{display:flex;justify-content:space-between;align-items:center;gap:16px}#inv h3{margin:0 0 10px;font-size:17px;font-weight:500;color:var(--gold)}#invm{min-height:25px;color:#ffb8c6}.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.cell{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px;min-height:76px}.cell .ic,.cell .ic svg,.cell .ic img{width:56px;height:56px;display:block}.cell .ic svg{padding:6px}.cell b{font-weight:500;display:block}.cell small{font-size:14px;line-height:1.3;display:block;font-weight:400}.cell i{font-style:normal;color:var(--gold)}
+#bag{left:max(50%,690px)}@media(max-width:1100px){#bag{translate:-50% 0}}.istouch #bag{left:50%}
+</style>
+</head>
+<body>
+<div id="hud" hidden>
+<div id="alt" class="big">0 м</div><div id="bio">Лес</div>
+<div id="buf"></div><div id="bars"><span>Здоровье <b id="hpn">100</b></span><div class="bar" id="hpb"><i></i></div><span>Силы</span><div class="bar" id="st"><i></i><u></u></div><span id="mgl" hidden>Магия</span><div class="bar" id="mg" hidden><i></i></div></div>
+<div id="track"><b></b></div>
+<p id="msg" role="status" style="opacity:0"></p><div id="say"></div><div id="dot"></div><div id="bag"></div><div id="crew" hidden></div><button type="button" id="apb" aria-label="Панель создателя, клавиша P" hidden>AP<kbd>P</kbd></button><div id="flyh" hidden><b>Ты летишь</b><span class="pc"><kbd>W</kbd> вперёд, куда смотришь</span><span class="pc"><kbd>Пробел</kbd> вверх</span><span class="pc"><kbd>Shift</kbd> вниз</span><span class="pc"><kbd>Пробел 2 раза</kbd> выключить</span><span class="tc">Джойстик – вперёд, «Прыжок» – вверх</span></div>
+</div>
+<button class="touch" id="tl" type="button">Левая</button><button class="touch" id="tr" type="button">Правая</button><div class="touch" id="joy"><i></i></div><button class="touch" id="tj" type="button">Прыжок</button><button class="touch" id="tf" type="button" hidden>Огонь</button>
+<button id="gear" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Настройки<kbd> – Esc</kbd></span></button>
+<div class="scr" id="start"><div>
+<h1>Don't <br>Let Go</h1>
+<p>Гора высотой 3000 метров и 15 миров: от леса до вулкана и облаков. Залезь на вершину и позвони в колокол.</p>
+<dl id="keys"><dt>Левая рука</dt><dd>держи левую кнопку мыши</dd><dt>Правая рука</dt><dd>держи правую кнопку мыши</dd><dt>Идти</dt><dd>W A S D, бежать – Shift</dd><dt>Прыжок</dt><dd>пробел, на скале тоже</dd><dt>Вид со стороны</dt><dd>V</dd><dt>Заклинание</dt><dd>F, когда найдёшь палочку</dd><dt>Предметы</dt><dd>клавиши от 1 до 7</dd><dt>Инвентарь</dt><dd>E</dd></dl>
+<p>Твой герой: <b id="hname">Огонь</b></p>
+<div class="row"><button class="go" id="play" type="button" disabled>Строю гору…</button><button type="button" id="fresh" hidden>С начала</button><button type="button" id="pick">Сменить героя</button><button type="button" id="dressup">Инвентарь</button><button type="button" id="rivals">⚔️ Ривалс мод</button><button type="button" id="friends">Играть с друзьями</button></div>
+</div></div>
+<div class="scr" id="settings" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="sh">
+<h2 id="sh">Настройки</h2>
+<button type="button" id="friends2">Команда: играть с друзьями</button>
+<fieldset id="heroes"><legend>Персонаж</legend><div id="hero"></div><p class="note" id="pow"></p></fieldset><p id="nohero" hidden>Персонажа можно поменять только до начала игры.</p>
+<div><label class="l" for="vol"><span>Звук</span><span id="volv"></span></label><input id="vol" type="range" min="0" max="100"></div>
+<div><label class="l" for="mus"><span>Музыка</span><span id="musv"></span></label><input id="mus" type="range" min="0" max="100"></div>
+<fieldset><legend>Картинка</legend><div class="seg" id="look"></div></fieldset>
+<button class="go" id="back" type="button">Продолжить</button>
+<div><button type="button" id="exit" style="width:100%" hidden>Выйти на главный экран</button><p class="note" id="exitn" hidden></p></div>
+<form id="codef"><label class="l" for="code"><span>Код</span></label><div class="row"><input id="code" type="password" autocomplete="off" maxlength="200" spellcheck="false"><button type="submit">Ввести</button></div>
+<p class="note">Коды имеет только создатель.</p><p id="codeout" role="status"></p></form>
+</div></div>
+<div class="scr" id="teamS" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="th"><h2 id="th">Команда</h2>
+<button class="go" id="tnew" type="button">Создать команду</button>
+<div id="tjoin"><form id="tform"><label class="l" for="tin"><span>Код команды от друга</span></label><div class="row"><input id="tin" type="text" autocomplete="off" autocapitalize="characters" maxlength="12" spellcheck="false"><button id="tgo" type="submit">Войти</button></div></form></div>
+<div id="tinfo" hidden><p>Код команды</p><div class="row"><b id="tcode" class="big"></b><button type="button" id="tcopy">Скопировать</button></div><p class="note" id="tcount"></p><p class="note">Давай код только друзьям, которых знаешь.</p><button type="button" id="tleave">Выйти из команды</button></div>
+<p id="tmsg" role="status"></p><button type="button" id="tback">Готово</button></div></div>
+<div class="scr" id="inv" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="ih"><div class="top"><h2 id="ih">Инвентарь</h2><button type="button" id="invx">Закрыть<kbd> – E</kbd></button></div>
+<p id="invm" role="status"></p>
+<section id="invs1"><h3>Предметы</h3><p id="invi0">Пока пусто. Предметы лежат в сундуках с голубым лучом.</p><div class="cells" id="invi"></div></section>
+<section id="invs2"><h3>Ягоды и фрукты</h3><p id="invf0">Пока пусто. Фрукты растут на балконах с флажками.</p><div class="cells" id="invf"></div></section>
+<section><h3>Скины</h3><div class="cells" id="invw"></div></section></div></div>
+<div class="scr" id="ap" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="aph"><div class="top"><span class="apr" aria-hidden="true">AP</span><h2 id="aph">Панель создателя</h2><button type="button" id="apx">Закрыть<kbd> – P</kbd></button></div>
+<section><h3>Кого</h3><div class="chips" id="apw"></div><p class="note" id="apn">Когда друзья зайдут в команду, они появятся здесь.</p></section><p id="apm" role="status"></p>
+<section><h3>Картинки</h3><div class="chips" id="appb"></div><div class="pics" id="appic"></div><p class="note">Нажми на картинку и поставь её куда смотришь. Та, что в рамке, сейчас ставится. Нажми на неё ещё раз, чтобы закончить. Не ставь фото знакомых без спроса.</p><input type="file" id="apf" accept="image/*" multiple hidden></section>
+<section><h3>Телепорт</h3><div class="chips" id="app"></div></section>
+<section><h3 id="apgh">Подарить</h3><div class="gifts" id="apg"></div></section>
+<section><h3>Помощь</h3><div class="chips" id="apa"></div></section>
+<section><h3>Мои силы</h3><div class="chips" id="apc"></div></section></div></div>
+<div id="rvh" hidden><div id="rvs"></div><div id="rvt"></div><div id="rvb"></div><div id="rvf" role="status"></div><div id="rvd"></div><div id="rvw"></div><div id="rvk"></div></div>
+<div class="scr" id="rvm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="rvmh"><div class="top"><h2 id="rvmh">⚔️ Ривалс мод</h2><button type="button" id="rvx">Закрыть</button></div>
+<p>Дуэль на парящей арене. Кто первым выиграет 5 раундов, тот победил!</p><p>Твой герой: <b id="rvhero"></b></p>
+<fieldset><legend>Бой</legend><div class="seg" id="rvn"></div></fieldset><fieldset><legend>Соперники</legend><div class="seg" id="rvl"></div></fieldset>
+<button class="go" id="rvgo" type="button">В бой!</button>
+<dl><dt>Стрелять</dt><dd>левая кнопка мыши</dd><dt>Прицел</dt><dd>правая кнопка мыши</dd><dt>Оружие</dt><dd>1, 2, 3 или колёсико</dd><dt>Перезарядка</dt><dd>R</dd><dt>Способность</dt><dd>F</dd><dt>Подкат</dt><dd>C на бегу</dd><dt>Прыжок</dt><dd>пробел</dd></dl></div></div>
+<div class="scr" id="rve" hidden><div class="card" style="text-align:center;align-items:center"><h2 id="rvet"></h2><p id="rves"></p><button class="go" id="rvag" type="button">Ещё бой</button><button type="button" id="rvq">Выйти на главный экран</button></div></div>
+<div class="scr" id="win" hidden><div class="card" style="text-align:center;align-items:center"><h2>Ты поднялся!</h2><p id="wint"></p><p class="note">Говорят, у колокола есть три младших брата. Они прячутся там, где вода…</p><button class="go" id="stay" type="button">Остаться в саду</button><button id="again" type="button">Начать гору сначала</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+<script src="mountain.js"></script>
+<script src="heroes.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
