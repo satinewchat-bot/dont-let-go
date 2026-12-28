@@ -458,7 +458,7 @@ const canopy=new T.Mesh(weld([...range(8,i=>[new T.SphereGeometry(1.7,3,6,i*.785
 /* ---------- команда: игроки соединяются напрямую, создатель команды пересылает сообщения остальным ---------- */
 const MAXT=4,ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',net={peer:null,host:false,code:'',id:0,links:new Map(),up:null,mates:new Map(),busy:false};
 /* Устройства соединяются напрямую. Если роутер или телефон этого не дают, сообщения идут через RELAY (папка relay в репозитории) */
-const RELAY='',PEER_OPT={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
+const RELAY='wss://dont-let-go-relay.sati-new-chat.workers.dev',PEER_OPT={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
 const wire=(put,shut)=>{const h={},q=[];return{h,q,on:(e,f)=>(h[e]??=[]).push(f),em:(e,d)=>(h[e]||[]).forEach(f=>f(d)),send:m=>{if(m.t==='s'){const i=q.findIndex(o=>o.t==='s'&&o.i===m.i);if(i>=0)q.splice(i,1)}q.push(m)},flush(){while(q.length){let n=0,s=0;while(n<q.length&&(!n||s<2e5))s+=JSON.stringify(q[n++]).length;put(q.splice(0,n))}},close(){this.flush();shut()}}};
 /* запасной путь: up – связь есть, down – её нет (n – причина от сервера) */
 const relay=(code,host,ev)=>{const ws=new WebSocket(RELAY+'/r/'+code+(host?'?as=host&k='+host:'?as=guest')),say=o=>{if(ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o))},one=host?null:wire(say,()=>ws.close()),all=new Map();
